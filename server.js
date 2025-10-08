@@ -26,7 +26,7 @@ const fileFilter = (req, file, cb) => { // Função para validar o tipo de arqui
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB em bytes
 
 app.get('/', (req,res) => {
-    res.send(('Servidor de upload funcionando'));
+    res.sendFile(path.join(__dirname,'frontend_atividade_incompleto.html'));
 });
 
 app.listen(port, ()=> {
@@ -49,13 +49,11 @@ const upload = multer({
     fileFilter: fileFilter, // <--- Aplica o filtro de tipo
     limits: {              // <--- Aplica os limites de tamanho e quantidade
         fileSize: MAX_FILE_SIZE, 
-        files: 1 
+        files: 10
     }
 });
 
-app.post('/upload', (req, res) => {
-    
-    upload.single('meuArquivo')(req, res, function (err) { // Chama 'upload.single' (Middleware) e passa uma função de callback (err)
+app.post('/upload', (req, res) => {upload.array('meusArquivos', 10)(req, res, function (err) { // Chama 'upload.single' (Middleware) e passa uma função de callback (err)
         
         if (err instanceof multer.MulterError) { // Verifica se o erro é uma instância de erro do Multer (limits)
             return res.status(400).send({ 
@@ -69,10 +67,14 @@ app.post('/upload', (req, res) => {
         }
 
         
-        if (!req.file){ // Lógica de Sucesso
+        if (!req.files || req.files.length === 0) {// Lógica de Sucesso
             return res.status(400).send('Nenhum arquivo enviado');
         }
 
-        res.send(`Arquivo ${req.file.filename} enviado com sucesso`);
+        const nomesArquivos = req.files.map(f => f.filename);
+     res.status(200).json({ 
+        mensagem: 'Arquivos enviados com sucesso!', 
+        arquivos: nomesArquivos 
+    });
     });
 });

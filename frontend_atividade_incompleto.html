@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trabalho - Upload Múltiplo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        
+       body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #f0f4ff, #f9fafb);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;   
+    align-items: center;      
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 12px 12px 25px rgba(0,0,0,0.08);
+    max-width: 520px;
+    width: 100%;
+    transition: transform 0.3s ease;
+}
+
+
+.container:hover {
+    transform: translateY(-4px);
+    box-shadow:20px 20px 40px #4b5563;
+}
+
+h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    font-size: 1rem;
+    color: #292e35;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.form-group l {
+    background-color: #ffffff;
+}
+label {
+    display: block;
+    font-weight: 600;
+    color: #030406;
+    margin-bottom: 8px;
+}
+
+input[type="file"] {
+    border: 1.5px solid #d1d5db;
+    padding: 8px;
+    border-radius: 6px;
+    width: 100%;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input[type="file"]:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.upload-area {
+    border: 2px dashed #9ca3af;
+    border-radius: 10px;
+    padding: 25px;
+    text-align: center;
+    color: #6b7280;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    background-color: #f9fafb;
+}
+
+
+button {
+    margin:0 auto;
+    width: auto;
+    padding: 12px;
+    background: linear-gradient(90deg, #3b82f6, #2563eb);
+    color: #fff;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+button:hover:not(:disabled) {
+    background: linear-gradient(90deg, #2563eb, #1e40af);
+    transform: translateY(-2px);
+    padding: 5px;
+    box-shadow:5px 5px 10px #6ba0f4;
+}
+
+button:disabled {
+    background-color: #93c5fd;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.message-box {
+    margin-top: 20px;
+    padding: 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    display: none;
+    transition: all 0.3s ease;
+}
+
+.message-box.success {
+    background: #d1fae5;
+    color: #065f46;
+    border: 1px solid #34d399;
+}
+
+.message-box.error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #f87171;
+}
+
+.message-box.alert {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fbbd24;
+}
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Atividade: Upload Múltiplo</h1>
+        <p class="subtitle">Implemente a lógica de envio de múltiplos arquivos para o servidor em `http://localhost:3000/upload`.</p>
+        
+        <div class="form-group">
+            <label for="arquivoInput">Arquivos para Upload:</label>
+            <!-- 🚨 OBRIGATÓRIO: Habilitar a seleção múltipla e definir o campo 'meusArquivos' -->
+            <input 
+                type="file" 
+                id="arquivoInput" 
+                name="meusArquivos" 
+                multiple 
+                accept="image/png, image/jpeg" 
+            >
+        </div>
+       
+        <button id="enviarBtn">Enviar Arquivos</button>
+       
+        <div id="messageBox" class="message-box"></div>
+    </div>
+
+    <script>
+        // Variáveis de elementos
+        const enviarBtn = document.getElementById('enviarBtn');
+        const messageBox = document.getElementById('messageBox');
+        const arquivoInput = document.getElementById('arquivoInput');
+
+        // Adiciona o listener ao botão
+        enviarBtn.addEventListener('click', enviarArquivos);
+
+        // --- FUNÇÕES DE UTILIDADE (Já prontas) ---
+
+        function exibirMensagem(mensagem, tipo) {
+            messageBox.textContent = mensagem;
+            messageBox.className = `message-box ${tipo}`;
+            messageBox.style.display = 'block';
+        }
+
+        function limparMensagem() {
+            messageBox.textContent = '';
+            messageBox.className = 'message-box';
+            messageBox.style.display = 'none';
+        }
+
+        // --- FUNÇÃO PRINCIPAL (A SER IMPLEMENTADA) ---
+       
+
+        async function enviarArquivos() {
+            
+            limparMensagem();
+            enviarBtn.disabled = true;
+            enviarBtn.textContent = 'Enviando...';
+            
+            try {
+                // 1. COLETAR ARQUIVOS
+                const arquivos = arquivoInput.files;
+
+                if (arquivos.length === 0) {
+                    exibirMensagem('Nenhum arquivo selecionado.', 'alert');
+                    return;
+                }
+
+                // ----------------------------------------------------
+                //  IMPLEMENTAÇÃO NECESSÁRIA PELO ALUNO:
+                //
+                // 2. CRIAR O OBJETO FormData
+                // 3. FAZER O LOOP (for...of)
+                // 4. USAR formData.append('meusArquivos', arquivoAtual)
+                // 5. EXECUTAR O FETCH
+                // 6. TRATAR response.ok e response.json()
+                // ----------------------------------------------------
+
+                // Código do aluno deve vir aqui.
+                 const formData = new FormData();
+        for (const arquivo of arquivos) {
+            formData.append('meusArquivos', arquivo);
+        }
+
+
+        const resposta = await fetch('http://localhost:3000/upload', {
+         method: 'POST',
+         body: formData
+     });
+
+         const resultado = await resposta.json();
+
+        if (resposta.ok) {
+            // ✅ Upload bem-sucedido
+            exibirMensagem(resultado.mensagem || 'Arquivos enviados com sucesso!', 'success');
+        } else {
+            // ❌ Erros específicos vindos do backend (Multer)
+            let mensagemErro = resultado.erro || resultado.message || 'Erro desconhecido.';
+
+            
+            if (mensagemErro.includes('LIMIT_FILE_SIZE')) {
+                mensagemErro = 'Um ou mais arquivos excedem o tamanho máximo permitido.';
+            } else if (mensagemErro.includes('Invalid file type')) {
+                mensagemErro = 'Tipo de arquivo incompatível. Envie apenas PNG ou JPEG.';
+            } else if (mensagemErro.includes('LIMIT_FILE_COUNT')) {
+                mensagemErro = 'Número de arquivos excede o limite permitido.';
+            }
+
+            exibirMensagem(mensagemErro, 'error');
+        }
+
+                // --- FIM DO CÓDIGO DO ALUNO ---
+
+            } catch (error) {
+                console.error('Erro de requisição:', error);
+                exibirMensagem(`Erro de conexão com o servidor. Verifique o console.`, 'error');
+            } finally {
+                enviarBtn.disabled = false;
+                enviarBtn.textContent = 'Enviar Arquivos';
+            }
+        }
+    </script>
+</body>
+</html>
