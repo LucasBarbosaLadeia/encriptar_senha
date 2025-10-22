@@ -3,6 +3,8 @@ const app = express();
 const port = 3000;
 const path = require('path');
 const multer = require('multer');
+const userModel = require('./models/userModel');
+const bcrypt = require('bcrypt');
 
 const fs = require('fs'); // Módulo nativo para manipulação de pastas
 
@@ -25,9 +27,17 @@ const fileFilter = (req, file, cb) => { // Função para validar o tipo de arqui
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB em bytes
 
+app.use(express.json());
+
+
 app.get('/', (req,res) => {
     res.sendFile(path.join(__dirname,'frontend_atividade_incompleto.html'));
 });
+
+app.get('/register', (req, res) => {
+  res.sendFile(path.join(__dirname, 'frontend_cadastro.html'));
+});
+
 
 app.listen(port, ()=> {
     console.log(`Servidor esta rodando na porta: ${port}`);
@@ -78,3 +88,21 @@ app.post('/upload', (req, res) => {upload.array('meusArquivos', 10)(req, res, fu
     });
     });
 });
+
+app.post('/register', async (req, res) => {
+    const { username, email, password } = req.body;
+
+    if (userModel.findByUsername(username)) {
+        return res.status(400).json({ message: 'Usuario ja existe' });
+    }
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash(password, salt);
+
+    const newUser = userModel.Adduser({ username, email, passwordHash });
+
+    res.status(201).json({ message: 'Usuario cadastrado com sucesso', user: {
+        id: newUser.id, username: newUser.username}
+    
+    });
+});
+
